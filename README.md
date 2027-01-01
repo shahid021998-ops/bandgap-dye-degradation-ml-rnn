@@ -4,7 +4,7 @@
 
 Can a semiconductor’s band gap tell us how quickly it will remove methylene blue from water? Within 71% of 45 studies that allowed a comparison, a lower band gap accompanied a higher rate constant. Across independent studies, the relationship was too weak to guide material selection on its own.
 
-This repository provides **reported results and a reproducible figure**. It covers two prediction tasks with different inputs and validation designs.
+This repository presents the reported results and the code used to plot them. It covers two prediction tasks with different inputs and validation designs.
 
 ![Model scores across held-out studies and a separate summary of the GRU forecast](figures/results.svg)
 
@@ -26,6 +26,12 @@ A recurrent neural network with 12 gated recurrent units (GRU) used readings at 
 
 Across 20 training runs, mean R² was **0.84** and mean absolute error was **4.9 percentage points** (range 4.3–5.4). Only six materials were tested. The advantage over random forest and the first-order kinetic model was inconclusive. The GRU had access to early experimental measurements, so its score cannot be compared directly with the cross-study scores.
 
+## Data availability
+
+**The data supporting this study are available from Shahid Ali upon reasonable request.** To request the CSV files, please [open a GitHub issue](https://github.com/shahid021998-ops/bandgap-dye-degradation-ml-rnn/issues/new) specifying which data you need. Please keep private contact details out of public issues.
+
+After receiving the files, create a local `data/` folder next to `analyze.py` and place `materials.csv`, `cross_study.csv` and `forecast_summary.csv` inside it. The figure above can be viewed without these files.
+
 ## Rebuild the figure
 
 With Python 3.12 in a virtual environment, run these commands from the repository root.
@@ -39,9 +45,9 @@ The script checks the CSV summaries, identifies the highest mean R² among fitte
 
 | File | Contents and source |
 |---|---|
-| [materials.csv](data/materials.csv) | Table 1. Optical energy (eV), final removal (%), apparent rate constant (min⁻¹) and run duration (min) for six materials. |
-| [cross_study.csv](data/cross_study.csv) | Table 2. Mean R², SD of R² and mean absolute error for each target, including the training-mean baseline. FNN denotes the feedforward neural network. |
-| [forecast_summary.csv](data/forecast_summary.csv) | Reported GRU performance across repeated training runs. The suffix pp means percentage points. |
+| `materials.csv` | Table 1. Optical energy (eV), final removal (%), apparent rate constant (min⁻¹) and run duration (min) for six materials. |
+| `cross_study.csv` | Table 2. Mean R², SD of R² and mean absolute error for each target, including the training-mean baseline. FNN denotes the feedforward neural network. |
+| `forecast_summary.csv` | Reported GRU performance across repeated training runs. The suffix pp means percentage points. |
 
 GO denotes graphene oxide, rGO reduced graphene oxide and CFO cobalt–iron oxide. D and OP refer to sequential deposition and one-pot synthesis. See the [companion experimental project](https://github.com/shahid021998-ops/green-synthesis-cfo-rgo-environmental-applications) for the preparation comparison.
 
