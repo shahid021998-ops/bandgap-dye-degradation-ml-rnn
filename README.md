@@ -1,89 +1,54 @@
-# Machine Learning for Band Gap Analysis and Dye Degradation Forecasting
+# Band gap, dye removal and forecasting with a GRU
 
-[![DOI](https://img.shields.io/badge/DOI-10.26434%2Fchemrxiv.15015219%2Fv1-blue)](https://doi.org/10.26434/chemrxiv.15015219/v1)
-[![Python](https://img.shields.io/badge/Python-Machine%20Learning-green)](https://www.python.org/)
-[![ORCID](https://img.shields.io/badge/ORCID-Shahid%20Ali-brightgreen)](https://orcid.org/0009-0008-6807-9356)
+**Shahid Ali · Photocatalysis and machine learning**
 
-## Research Overview
+Can a semiconductor’s band gap tell us how quickly it will remove methylene blue from water? Within 71% of 45 studies that allowed a comparison, a lower band gap accompanied a higher rate constant. Across independent studies, the relationship was too weak to guide material selection on its own.
 
-This study investigates the relationship between semiconductor band gap and methylene blue degradation using machine learning and recurrent neural networks. It combines published research data with experimental measurements to evaluate photocatalytic performance and forecast dye degradation.
+This repository provides **reported results and a reproducible figure**. It covers two prediction tasks with different inputs and validation designs.
 
-## Research Objectives
+![Model scores across held-out studies and a separate summary of the GRU forecast](figures/results.svg)
 
-- Predict methylene blue degradation from band gap and experimental conditions.
-- Investigate the prediction of band gap from dye degradation.
-- Evaluate the reliability of machine learning models across independent studies.
-- Forecast dye degradation using early experimental measurements.
+## 1. Can a model generalize to another study?
 
-## Dataset
+The analysis used **257 measurements from 85 studies**. All observations from a study stayed together during five-fold cross-validation, repeated five times. Ridge, random forest and XGBoost used grouped inner folds for tuning.
 
-- 257 published measurements
-- 85 independent research studies
-- 6 experimentally investigated materials
+| Target | Highest mean R² among fitted models | Model | Mean absolute error for that model |
+|---|---:|---|---:|
+| log₁₀(k) | 0.07 | XGBoost | 0.320 log units |
+| Final dye removal | −0.05 | Random forest | 20.7 percentage points |
+| Band gap | 0.00 | Ridge | 0.418 eV |
 
-### Experimental Materials
+The training-mean baseline reached −0.02 for final removal, ahead of all five fitted models. The plot shows one standard deviation across repetitions. The small differences between models should be interpreted in light of this variation.
 
-- Graphene oxide (GO)
-- Reduced graphene oxide (rGO)
-- Cobalt–iron oxide (CFO)
-- CFO/GO
-- CFO/rGO (Sequential synthesis)
-- CFO/rGO (One-pot synthesis)
+## 2. Can early measurements predict the rest of a run?
 
-## Machine Learning Models
+A recurrent neural network with 12 gated recurrent units (GRU) used readings at **10, 20 and 30 minutes** to forecast later readings from the same run. The material being evaluated was excluded from training.
 
-- Linear Regression
-- Ridge Regression
-- Random Forest
-- XGBoost
-- Feedforward Neural Network (FNN)
-- Gated Recurrent Unit (GRU)-based RNN
+Across 20 training runs, mean R² was **0.84** and mean absolute error was **4.9 percentage points** (range 4.3–5.4). Only six materials were tested. The advantage over random forest and the first-order kinetic model was inconclusive. The GRU had access to early experimental measurements, so its score cannot be compared directly with the cross-study scores.
 
-## Key Findings
+## Rebuild the figure
 
-| Parameter | Result |
+With Python 3.12 in a virtual environment, run these commands from the repository root.
+
+```bash
+python -m pip install -r requirements.txt
+python analyze.py
+```
+
+The script checks the CSV summaries, identifies the highest mean R² among fitted models for each target and writes [results.svg](figures/results.svg). Tested with pandas 2.2.3 and Matplotlib 3.10.8.
+
+| File | Contents and source |
 |---|---|
-| Published measurements | 257 |
-| Independent studies | 85 |
-| Experimental materials | 6 |
-| Best cross-study rate constant R² | 0.07 |
-| Best cross-study band gap R² | 0.00 |
-| RNN average R² | 0.84 |
-| RNN mean absolute error | Approximately 5 percentage points |
-| Initial experimental data required for forecasting | 30 minutes |
+| [materials.csv](data/materials.csv) | Table 1. Optical energy (eV), final removal (%), apparent rate constant (min⁻¹) and run duration (min) for six materials. |
+| [cross_study.csv](data/cross_study.csv) | Table 2. Mean R², SD of R² and mean absolute error for each target, including the training-mean baseline. FNN denotes the feedforward neural network. |
+| [forecast_summary.csv](data/forecast_summary.csv) | Reported GRU performance across repeated training runs. The suffix pp means percentage points. |
 
-- Band gap alone was insufficient to reliably predict dye degradation across different experimental conditions.
-- Lower band gaps were associated with faster degradation in 71% of 45 individual studies.
-- Early reaction kinetics provided useful information for forecasting subsequent dye degradation.
-- The GRU-based RNN demonstrated potential for rapid photocatalyst screening.
+GO denotes graphene oxide, rGO reduced graphene oxide and CFO cobalt–iron oxide. D and OP refer to sequential deposition and one-pot synthesis. See the [companion experimental project](https://github.com/shahid021998-ops/green-synthesis-cfo-rgo-environmental-applications) for the preparation comparison.
 
-## Research Applications
+**Reproducibility limits.** These tables summarize the manuscript. The script does not retrain the models. Repeating the original analysis requires the processed literature records, study assignments, experimental time series, preprocessing and training code. The six endpoint measurements alone cannot reconstruct the curves.
 
-- Computational chemistry
-- Photocatalyst screening
-- Machine learning for materials science
-- Environmental remediation
-- Materials property prediction
-- Reaction kinetics forecasting
+## Research and attribution
 
-## Research Paper
-
-**Experimental and AI-Driven Investigation of Band Gap and Methylene Blue Degradation Using Machine Learning and Recurrent Neural Networks**
-
-Shahid Ali and Muhammad Akhyar Farrukh (2026).
-
-ChemRxiv Preprint
-
-**DOI:** https://doi.org/10.26434/chemrxiv.15015219/v1
-
-## Researcher
-
-**Shahid Ali**
-
-MPhil Chemistry  
-University of Central Punjab, Lahore, Pakistan
-
-- Research interests: Nanomaterials, Computational Chemistry, Machine Learning and Photocatalysis
-- ORCID: https://orcid.org/0009-0008-6807-9356
-- GitHub: https://github.com/shahid021998-ops
-- Email: shahid021998@gmail.com
+- Shahid Ali and Muhammad Akhyar Farrukh (2026). [ChemRxiv preprint, version 1](https://doi.org/10.26434/chemrxiv.15015219/v1).
+- Ali et al. [Source literature dataset on Zenodo](https://doi.org/10.5281/zenodo.13843658), CC BY 4.0.
+- [Shahid Ali on ORCID](https://orcid.org/0009-0008-6807-9356) · [GitHub profile](https://github.com/shahid021998-ops)
