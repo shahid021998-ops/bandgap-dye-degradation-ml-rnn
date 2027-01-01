@@ -1,2 +1,0 @@
-model,materials,input_min,training_runs,mean_r2,mean_mae_pp,min_mae_pp,max_mae_pp
-GRU,6,30,20,0.84,4.9,4.3,5.4
